@@ -50,25 +50,7 @@
     .foot{text-align:center;font-size:10px;color:#8490a0;margin-top:28px}
     @media(max-width:720px){.hero{grid-template-columns:1fr;gap:18px}.grid{grid-template-columns:1fr}.item{min-height:0}.detail{grid-template-columns:1fr;gap:12px}.detail-content{border-left:0;border-top:1px solid var(--line);padding:14px 0 0}.header{height:72px}main{padding-top:32px}}
 
-    .calendar-intro{display:flex;align-items:center;gap:22px;margin-bottom:16px}
-    .calendar-year{display:block;color:var(--red);font-size:9px;letter-spacing:.16em;font-weight:800}
-    .calendar-year-number{display:block;color:var(--blue);font:800 36px/1.1 Manrope;letter-spacing:-.04em;margin-top:4px}
-    .calendar-intro p{max-width:520px;color:var(--muted);font-size:12px;line-height:1.7;margin:0}
-    .calendar-note{display:flex;gap:9px;align-items:flex-start;background:#f4f7fb;border-radius:11px;padding:12px 14px;color:var(--muted);font-size:11px;line-height:1.6;margin-bottom:17px}
-    .calendar-note span{color:var(--red);font-size:15px;line-height:1.2}
-    .year-calendar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
-    .month-card{border:1px solid var(--line);border-radius:12px;padding:12px 10px;background:#fff}
-    .month-title{font:800 11px Manrope;color:var(--blue);text-transform:capitalize;margin:0 0 9px}
-    .month-days,.month-dates{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}
-    .month-days span{font-size:8px;font-weight:800;color:#8b97a8;padding:3px 0}
-    .month-dates span{font-size:9px;color:#46546a;padding:4px 0;border-radius:5px;min-height:22px}
-    .month-dates span.weekend{color:#9aa4b2;background:#f7f8fa}
-    .month-dates span.blank{visibility:hidden}
-    .calendar-key{display:flex;gap:14px;flex-wrap:wrap;margin-top:13px;color:var(--muted);font-size:10px}
-    .calendar-key span{display:inline-flex;align-items:center;gap:5px}
-    .calendar-dot{width:7px;height:7px;border-radius:50%;display:inline-block;background:#cbd3df}
-    @media(max-width:780px){.year-calendar{grid-template-columns:repeat(2,minmax(0,1fr))}}
-    @media(max-width:420px){.year-calendar{grid-template-columns:1fr 1fr;gap:7px}.month-card{padding:9px 7px}.month-dates span{font-size:8px;padding:3px 0}.calendar-intro{align-items:flex-start;gap:14px}}
+
 
     .grid{grid-template-columns:1fr;gap:10px;margin-bottom:34px}
     .item{display:grid;grid-template-columns:48px minmax(0,1fr) 18px;align-items:center;gap:15px;min-height:86px;padding:15px 18px}
@@ -97,12 +79,12 @@
         <aside class="hero-note"><strong>¡Bienvenidas las familias!</strong>Queremos que tengan a mano la información importante del instituto, de una manera clara y sencilla.</aside>
       </section>
 
-      <div class="notice"><span aria-hidden="true">ⓘ</span><div><b>Tu información, protegida</b><br>Este portal reunirá información académica y administrativa. Las consultas personales —como pagos, calificaciones y reportes— se habilitarán cuando esté listo el acceso seguro de cada alumno/a. El DNI podrá identificar al estudiante, pero necesitaremos una verificación adicional para proteger sus datos.</div></div>
+      <div class="notice"><span aria-hidden="true">ⓘ</span><div><b>Tu información, protegida</b><br>Este espacio está pensado para que cada familia pueda consultar la información académica y administrativa de su alumno/a. Para mostrar datos personales, activaremos un acceso seguro con una verificación adicional al DNI.</div></div>
 
       <section aria-labelledby="sections-title">
         <div class="section-heading">
-          <h2 id="sections-title">¿Qué vas a encontrar acá?</h2>
-          <p>Elegí una sección para consultar la información.</p>
+          <h2 id="sections-title">Portal de alumnos</h2>
+          <p>Elegí qué querés consultar.</p>
         </div>
         <div class="grid">
           <a class="item" href="#arancelaria">
@@ -122,18 +104,13 @@
           </a>
           <a class="item" href="#fechas-examen">
             <span class="item-icon" aria-hidden="true">▦</span>
-            <span class="item-copy"><h3>Fechas de examen</h3><p>Cuándo y cómo se rinde cada evaluación.</p></span>
-            <span class="item-arrow" aria-hidden="true">›</span>
-          </a>
-          <a class="item" href="#comunicados">
-            <span class="item-icon" aria-hidden="true">✉</span>
-            <span class="item-copy"><h3>Comunicados</h3><p>Avisos importantes y novedades de Speak.</p></span>
+            <span class="item-copy"><h3>Fechas de examen</h3><p>Cuándo y cómo se rinde.</p></span>
             <span class="item-arrow" aria-hidden="true">›</span>
           </a>
         </div>
       </section>
 
-      <section class="details" aria-label="Información de las familias">
+      <section class="details" aria-label="Información de los alumnos">
         <article class="detail" id="arancelaria">
           <div><div class="detail-label">Administración</div><h3>Situación arancelaria</h3></div>
           <div class="detail-content">
@@ -155,65 +132,14 @@
         <article class="detail" id="fechas-examen">
           <div><div class="detail-label">Organización académica</div><h3>Fechas de examen</h3></div>
           <div class="detail-content">
-            <div class="calendar-intro">
-              <div><span class="calendar-year">CICLO LECTIVO</span><strong class="calendar-year-number">2027</strong></div>
-              <p>Consultá el calendario anual de Speak. Vamos a incorporar las fechas de cada examen y su modalidad cuando estén confirmadas.</p>
-            </div>
-            <div class="calendar-note"><span aria-hidden="true">ⓘ</span> Las fechas específicas de exámenes todavía están pendientes de confirmación.</div>
-            <div class="year-calendar" id="year-calendar" aria-label="Calendario anual 2027"></div>
+            <div class="empty"><span aria-hidden="true">▦</span> Acá se publicarán las próximas fechas de examen, los contenidos que se evaluarán y la modalidad de cada instancia.</div>
           </div>
-        </article>
-        <article class="detail" id="comunicados">
-          <div><div class="detail-label">Novedades de Speak</div><h3>Comunicados</h3></div>
-          <div class="detail-content"><div class="empty"><span aria-hidden="true">✉</span> Este será el espacio para compartir avisos y novedades importantes con las familias.</div></div>
         </article>
       </section>
       <div class="foot">Speak English Institute · Aprendé. Crecé. Hablá.</div>
     </main>
   </div>
 
-  <script>
-    (function () {
-      const root = document.getElementById("year-calendar");
-      if (!root) return;
-      const months = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
-      const weekdays = ["L","M","M","J","V","S","D"];
-      months.forEach((name, monthIndex) => {
-        const card = document.createElement("section");
-        card.className = "month-card";
-        const title = document.createElement("h4");
-        title.className = "month-title";
-        title.textContent = name;
-        card.appendChild(title);
-        const heads = document.createElement("div");
-        heads.className = "month-days";
-        weekdays.forEach(day => {
-          const cell = document.createElement("span");
-          cell.textContent = day;
-          heads.appendChild(cell);
-        });
-        card.appendChild(heads);
-        const dates = document.createElement("div");
-        dates.className = "month-dates";
-        const offset = (new Date(2027, monthIndex, 1).getDay() + 6) % 7;
-        const total = new Date(2027, monthIndex + 1, 0).getDate();
-        for (let i = 0; i < offset; i++) {
-          const blank = document.createElement("span");
-          blank.className = "blank";
-          blank.textContent = "·";
-          dates.appendChild(blank);
-        }
-        for (let day = 1; day <= total; day++) {
-          const cell = document.createElement("span");
-          cell.textContent = String(day);
-          const weekday = (offset + day - 1) % 7;
-          if (weekday >= 5) cell.className = "weekend";
-          dates.appendChild(cell);
-        }
-        card.appendChild(dates);
-        root.appendChild(card);
-      });
-    })();
-  </script>
+
 </body>
 </html>
