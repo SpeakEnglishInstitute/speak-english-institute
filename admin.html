@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#173b70">
+  <meta name="description" content="Panel privado de administración de Speak English Institute.">
+  <title>Administración | Speak English Institute</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--blue:#173b70;--red:#d92e3a;--ink:#1c2940;--muted:#66748a;--pale:#f4f7fb;--line:#e6ebf2;--white:#fff;--green:#177c58}
+    *{box-sizing:border-box}body{margin:0;background:var(--pale);color:var(--ink);font-family:"DM Sans",sans-serif}
+    .top{height:6px;background:linear-gradient(90deg,var(--red) 0 34%,var(--blue) 34%)}
+    .wrap{width:min(1100px,calc(100% - 36px));margin:auto}
+    header{height:76px;display:flex;align-items:center;justify-content:space-between}
+    .brand{font:800 18px Manrope;color:var(--blue);text-decoration:none}.brand small{display:block;font:800 9px "DM Sans";letter-spacing:.18em;color:#8490a0}
+    .header-link{font-size:12px;font-weight:700;color:var(--blue);text-decoration:none}
+    main{padding:30px 0 70px}.eyebrow{color:var(--red);font-weight:800;font-size:10px;letter-spacing:.17em;text-transform:uppercase}
+    h1{font:800 clamp(30px,5vw,43px)/1.1 Manrope;color:var(--blue);letter-spacing:-.04em;margin:10px 0}
+    .sub{font-size:13px;color:var(--muted);line-height:1.7;margin:0}
+    .panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 15px 40px #173b700a}
+    .login{max-width:470px;margin:36px auto}.field{display:grid;gap:6px;margin:14px 0}
+    label{font-size:12px;font-weight:700;color:var(--blue)}input,select,textarea{width:100%;font:14px "DM Sans";color:var(--ink);border:1px solid #dce3ed;background:#fff;padding:12px 13px;border-radius:10px;outline:none}
+    input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #173b7012}
+    textarea{min-height:85px;resize:vertical}
+    button{border:0;cursor:pointer;font:700 13px "DM Sans";border-radius:999px;padding:12px 19px;background:var(--red);color:white}
+    button:disabled{opacity:.55;cursor:wait}.secondary{background:#edf2f8;color:var(--blue)}
+    .status{margin:12px 0 0;font-size:12px;line-height:1.55;color:var(--muted);min-height:18px}.status.error{color:#b32632}.status.success{color:var(--green)}
+    .hidden{display:none!important}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:23px 0}
+    .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0}.tab{background:#e9eef5;color:var(--blue);padding:10px 14px;border-radius:999px;font-size:12px}.tab.active{background:var(--blue);color:#fff}
+    .content-grid{display:grid;grid-template-columns:minmax(260px,.75fr) minmax(0,1.25fr);gap:16px;align-items:start}
+    h2{font:800 18px Manrope;color:var(--blue);margin:0 0 6px}.section-note{font-size:11px;color:var(--muted);line-height:1.6;margin:0 0 18px}
+    .record{padding:13px 0;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;gap:12px;justify-content:space-between}
+    .record:last-child{border-bottom:0}.record strong{display:block;font-size:12px;color:var(--blue);margin-bottom:4px}.record small{display:block;font-size:11px;color:var(--muted);line-height:1.55}
+    .record-actions{display:flex;flex-direction:column;gap:6px;align-items:flex-end}.record-actions button{padding:7px 11px;font-size:10px}
+    .pill{display:inline-block;border-radius:999px;padding:4px 8px;font-size:9px;font-weight:800;background:#edf2f8;color:var(--blue)}
+    .pill.published{background:#e9f6ef;color:#177c58}.empty{background:var(--pale);border-radius:12px;padding:16px;font-size:12px;color:var(--muted)}
+    .note{padding:14px 16px;background:#fff7f7;border:1px solid #f1d5d8;border-radius:12px;color:#71434a;font-size:11px;line-height:1.6;margin:20px 0}
+    .inline{display:flex;gap:9px;align-items:center}.inline input{width:auto}
+    @media(max-width:780px){.content-grid{grid-template-columns:1fr}.panel{padding:19px}.wrap{width:min(100% - 26px,1100px)}}
+  </style>
+</head>
+<body>
+<div class="top"></div>
+<div class="wrap">
+  <header>
+    <a class="brand" href="index.html">SPEAK.<small>ENGLISH INSTITUTE</small></a>
+    <a class="header-link" href="espacio-familias.html">← Portal de alumnos</a>
+  </header>
+  <main>
+    <section id="login-view" class="panel login">
+      <span class="eyebrow">Acceso restringido</span>
+      <h1>Administración</h1>
+      <p class="sub">Ingresá con la cuenta administradora de Speak para gestionar alumnos e información académica.</p>
+      <form id="login-form">
+        <div class="field"><label for="email">Correo electrónico</label><input id="email" name="email" type="email" autocomplete="username" required></div>
+        <div class="field"><label for="password">Contraseña</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+        <button id="login-button" type="submit">Ingresar al panel →</button>
+        <p id="login-status" class="status" role="status"></p>
+      </form>
+    </section>
+
+    <section id="dashboard-view" class="hidden">
+      <span class="eyebrow">Panel privado</span>
+      <h1>Administración de Speak</h1>
+      <p class="sub">Desde acá podés cargar y consultar la información de tus alumnos.</p>
+      <div class="toolbar">
+        <span class="pill published">Sesión de administradora verificada</span>
+        <button id="logout-button" class="secondary" type="button">Cerrar sesión</button>
+      </div>
+      <div class="note"><strong>Importante:</strong> los registros nuevos se guardan como privados. Marcá “Visible para la familia” solamente cuando hayas revisado la información y quieras publicarla en el portal.</div>
+      <nav class="tabs" aria-label="Secciones del panel">
+        <button class="tab active" data-tab="students" type="button">Alumnos</button>
+        <button class="tab" data-tab="fees" type="button">Aranceles</button>
+        <button class="tab" data-tab="results" type="button">Exámenes</button>
+        <button class="tab" data-tab="reports" type="button">Reportes</button>
+        <button class="tab" data-tab="dates" type="button">Fechas</button>
+        <button class="tab" data-tab="guardians" type="button">Vincular familias</button>
+      </nav>
+
+      <section id="tab-students" class="tab-panel">
+        <div class="content-grid">
+          <form id="student-form" class="panel">
+            <h2>Agregar alumno/a</h2><p class="section-note">Completá los datos básicos del estudiante.</p>
+            <div class="field"><label for="student-name">Nombre y apellido</label><input id="student-name" name="full_name" required></div>
+            <div class="field"><label for="student-dni">DNI</label><input id="student-dni" name="document_number" inputmode="numeric" pattern="[0-9]{7,9}" required></div>
+            <div class="field"><label for="student-course">Curso</label><select id="student-course" name="course" required><option value="">Seleccionar</option><option>Kids</option><option>Teens</option><option>Adults</option></select></div>
+            <div class="field"><label for="student-group">Nivel / grupo</label><input id="student-group" name="group_name" placeholder="Ej.: Kids 2 o Teens 1" required></div>
+            <button type="submit">Guardar alumno</button><p class="status" id="student-status" role="status"></p>
+          </form>
+          <div class="panel"><h2>Alumnos cargados</h2><p class="section-note">Listado de estudiantes registrados en Speak.</p><div id="students-list"><div class="empty">Cargando alumnos…</div></div></div>
+        </div>
+      </section>
+
+      <section id="tab-fees" class="tab-panel hidden">
+        <div class="content-grid">
+          <form id="fee-form" class="panel">
+            <h2>Registrar arancel</h2><p class="section-note">Cuotas, matrícula y cuadernillo.</p>
+            <div class="field"><label for="fee-student">Alumno/a</label><select id="fee-student" name="student_id" required></select></div>
+            <div class="field"><label for="fee-concept">Concepto</label><select id="fee-concept" name="concept"><option>Cuota</option><option>Matrícula</option><option>Cuadernillo</option><option>Otro</option></select></div>
+            <div class="field"><label for="fee-period">Período</label><input id="fee-period" name="period_label" placeholder="Ej.: Marzo 2027" required></div>
+            <div class="field"><label for="fee-amount">Importe ($)</label><input id="fee-amount" name="amount" type="number" min="0" step="0.01" required></div>
+            <div class="field"><label for="fee-status">Estado</label><select id="fee-status" name="status"><option>Pendiente</option><option>Abonado</option><option>Vencido</option><option>Parcial</option></select></div>
+            <div class="field"><label for="fee-due">Vencimiento</label><input id="fee-due" name="due_date" type="date"></div>
+            <div class="field"><label for="fee-paid">Fecha de pago</label><input id="fee-paid" name="paid_at" type="date"></div>
+            <label class="inline"><input type="checkbox" name="visible_to_family"> Visible para la familia</label>
+            <p class="status" id="fee-status-msg" role="status"></p><button type="submit">Guardar arancel</button>
+          </form>
+          <div class="panel"><h2>Aranceles registrados</h2><p class="section-note">Registros privados y publicados.</p><div id="fees-list"><div class="empty">Cargando…</div></div></div>
+        </div>
+      </section>
+
+      <section id="tab-results" class="tab-panel hidden">
+        <div class="content-grid">
+          <form id="result-form" class="panel">
+            <h2>Cargar resultado</h2><p class="section-note">Notas del escrito, oral y resultado final.</p>
+            <div class="field"><label for="result-student">Alumno/a</label><select id="result-student" name="student_id" required></select></div>
+            <div class="field"><label for="result-exam">Evaluación</label><input id="result-exam" name="exam_name" placeholder="Ej.: Evaluación integradora" required></div>
+            <div class="field"><label for="result-period">Período</label><input id="result-period" name="period_label" placeholder="Ej.: Primer trimestre" required></div>
+            <div class="field"><label for="result-written">Nota escrita</label><input id="result-written" name="written_grade" type="number" min="0" max="100" step="0.01"></div>
+            <div class="field"><label for="result-oral">Nota oral</label><input id="result-oral" name="oral_grade" type="number" min="0" max="100" step="0.01"></div>
+            <div class="field"><label for="result-final">Nota final</label><input id="result-final" name="final_grade" type="number" min="0" max="100" step="0.01"></div>
+            <div class="field"><label for="result-feedback">Observación docente</label><textarea id="result-feedback" name="teacher_feedback"></textarea></div>
+            <label class="inline"><input type="checkbox" name="visible_to_family"> Visible para la familia</label>
+            <p class="status" id="result-status" role="status"></p><button type="submit">Guardar resultado</button>
+          </form>
+          <div class="panel"><h2>Resultados cargados</h2><p class="section-note">Notas registradas en el sistema.</p><div id="results-list"><div class="empty">Cargando…</div></div></div>
+        </div>
+      </section>
+
+      <section id="tab-reports" class="tab-panel hidden">
+        <div class="content-grid">
+          <form id="report-form" class="panel">
+            <h2>Crear reporte</h2><p class="section-note">Asistencia, tareas y progreso.</p>
+            <div class="field"><label for="report-student">Alumno/a</label><select id="report-student" name="student_id" required></select></div>
+            <div class="field"><label for="report-period">Período</label><input id="report-period" name="period_label" placeholder="Ej.: Primer trimestre" required></div>
+            <div class="field"><label for="report-classes">Clases dictadas</label><input id="report-classes" name="classes_count" type="number" min="0"></div>
+            <div class="field"><label for="report-absences">Inasistencias</label><input id="report-absences" name="absences_count" type="number" min="0"></div>
+            <div class="field"><label for="report-tasks">Tareas</label><textarea id="report-tasks" name="tasks_summary"></textarea></div>
+            <div class="field"><label for="report-progress">Progreso</label><textarea id="report-progress" name="progress_summary"></textarea></div>
+            <div class="field"><label for="report-comment">Comentario docente</label><textarea id="report-comment" name="teacher_comment"></textarea></div>
+            <label class="inline"><input type="checkbox" name="visible_to_family"> Visible para la familia</label>
+            <p class="status" id="report-status" role="status"></p><button type="submit">Guardar reporte</button>
+          </form>
+          <div class="panel"><h2>Reportes cargados</h2><p class="section-note">Seguimiento registrado en el sistema.</p><div id="reports-list"><div class="empty">Cargando…</div></div></div>
+        </div>
+      </section>
+
+      <section id="tab-dates" class="tab-panel hidden">
+        <div class="content-grid">
+          <form id="date-form" class="panel">
+            <h2>Agregar fecha de examen</h2><p class="section-note">Las fechas se asignan a un nivel o grupo.</p>
+            <div class="field"><label for="date-course">Curso</label><select id="date-course" name="course"><option>Kids</option><option>Teens</option><option>Adults</option></select></div>
+            <div class="field"><label for="date-group">Nivel / grupo</label><input id="date-group" name="group_name" placeholder="Ej.: Teens 2" required></div>
+            <div class="field"><label for="date-title">Evaluación</label><input id="date-title" name="title" required></div>
+            <div class="field"><label for="date-type">Tipo</label><input id="date-type" name="exam_type" placeholder="Escrito / oral / integrador"></div>
+            <div class="field"><label for="date-day">Fecha</label><input id="date-day" name="exam_date" type="date" required></div>
+            <div class="field"><label for="date-time">Horario</label><input id="date-time" name="starts_at" type="time"></div>
+            <div class="field"><label for="date-contents">Contenidos</label><textarea id="date-contents" name="contents"></textarea></div>
+            <div class="field"><label for="date-modality">Modalidad</label><textarea id="date-modality" name="modality"></textarea></div>
+            <label class="inline"><input type="checkbox" name="visible_to_family"> Visible para la familia</label>
+            <p class="status" id="date-status" role="status"></p><button type="submit">Guardar fecha</button>
+          </form>
+          <div class="panel"><h2>Fechas cargadas</h2><p class="section-note">Próximas instancias registradas.</p><div id="dates-list"><div class="empty">Cargando…</div></div></div>
+        </div>
+      </section>
+
+      <section id="tab-guardians" class="tab-panel hidden">
+        <div class="content-grid">
+          <form id="guardian-form" class="panel">
+            <h2>Vincular cuenta familiar</h2><p class="section-note">Primero creá la cuenta de la familia en Authentication → Users. Después pegá su UID para vincularla al alumno/a.</p>
+            <div class="field"><label for="guardian-student">Alumno/a</label><select id="guardian-student" name="student_id" required></select></div>
+            <div class="field"><label for="guardian-uid">UID de la cuenta familiar</label><input id="guardian-uid" name="user_id" placeholder="UUID de Supabase Auth" required></div>
+            <div class="field"><label for="guardian-relationship">Vínculo</label><input id="guardian-relationship" name="relationship" placeholder="Madre, padre, tutor/a"></div>
+            <p class="status" id="guardian-status" role="status"></p><button type="submit">Vincular familia</button>
+          </form>
+          <div class="panel"><h2>Cómo habilitar a una familia</h2><p class="section-note">Por seguridad, las cuentas se crean de forma controlada desde Supabase. No uses el DNI como contraseña.</p><div class="empty">1. Authentication → Users → Add user.<br><br>2. Creá la cuenta con el correo de la familia y una contraseña inicial que puedan cambiar.<br><br>3. Copiá el UID del usuario creado.<br><br>4. Volvé acá y vinculá el UID con el alumno/a correspondiente.</div></div>
+        </div>
+      </section>
+    </section>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/supabase-client.js"></script>
+<script>
+(function () {
+  const db = window.speakSupabase;
+  const $ = (id) => document.getElementById(id);
+  if (!db) { $("login-status").textContent = "No se pudo iniciar Supabase. Recargá la página."; $("login-status").className = "status error"; return; }
+
+  let students = [];
+  let loaded = { students: [], fees: [], results: [], reports: [], dates: [] };
+
+  function status(id, message, kind) {
+    const el = $(id); if (!el) return;
+    el.textContent = message || ""; el.className = "status" + (kind ? " " + kind : "");
+  }
+  function escapeText(value) { return String(value ?? ""); }
+  function formObject(form) {
+    const fd = new FormData(form), out = {};
+    for (const [key, value] of fd.entries()) out[key] = value;
+    form.querySelectorAll('input[type="checkbox"]').forEach(input => out[input.name] = input.checked);
+    return out;
+  }
+  function nullableNumber(value) { return value === "" || value == null ? null : Number(value); }
+  function nullableDate(value) { return value || null; }
+
+  async function requireAdmin(user) {
+    const { data, error } = await db.from("user_roles").select("role").eq("user_id", user.id).maybeSingle();
+    if (error) throw error;
+    if (!data || data.role !== "admin") throw new Error("Esta cuenta no tiene permisos de administración.");
+  }
+
+  async function enterDashboard(user) {
+    try {
+      await requireAdmin(user);
+      $("login-view").classList.add("hidden");
+      $("dashboard-view").classList.remove("hidden");
+      await loadAll();
+    } catch (error) {
+      await db.auth.signOut();
+      status("login-status", error.message || "No se pudo verificar el rol de administración.", "error");
+      $("login-view").classList.remove("hidden");
+      $("dashboard-view").classList.add("hidden");
+    }
+  }
+
+  async function loadAll() {
+    const requests = await Promise.all([
+      db.from("students").select("*").order("full_name"),
+      db.from("fee_records").select("*, students(full_name)").order("created_at", { ascending: false }),
+      db.from("exam_results").select("*, students(full_name)").order("created_at", { ascending: false }),
+      db.from("student_reports").select("*, students(full_name)").order("created_at", { ascending: false }),
+      db.from("exam_dates").select("*").order("exam_date")
+    ]);
+    const keys = ["students", "fees", "results", "reports", "dates"];
+    for (let i=0;i<requests.length;i++) {
+      if (requests[i].error) throw requests[i].error;
+      loaded[keys[i]] = requests[i].data || [];
+    }
+    students = loaded.students;
+    updateStudentSelects();
+    renderList("students-list", loaded.students, "student");
+    renderList("fees-list", loaded.fees, "fee");
+    renderList("results-list", loaded.results, "result");
+    renderList("reports-list", loaded.reports, "report");
+    renderList("dates-list", loaded.dates, "date");
+  }
+
+  function updateStudentSelects() {
+    ["fee-student","result-student","report-student","guardian-student"].forEach(id => {
+      const select = $(id), current = select.value;
+      select.replaceChildren();
+      const first = document.createElement("option"); first.value=""; first.textContent = students.length ? "Seleccionar alumno/a" : "Primero cargá un alumno/a"; select.append(first);
+      students.forEach(st => { const op=document.createElement("option");op.value=st.id;op.textContent=st.full_name+" · "+st.group_name;select.append(op); });
+      select.value = current;
+    });
+  }
+
+  function make(tag, cls, text) {
+    const el=document.createElement(tag); if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;
+  }
+  function renderList(targetId, rows, type) {
+    const target=$(targetId);target.replaceChildren();
+    if(!rows.length){target.append(make("div","empty","Todavía no hay registros."));return;}
+    rows.forEach(row=>{
+      const item=make("div","record");
+      const info=make("div","");
+      let title="", detail="";
+      if(type==="student"){title=row.full_name;detail="DNI "+row.document_number+" · "+row.course+" · "+row.group_name;}
+      if(type==="fee"){title=row.students?.full_name||"Alumno/a";detail=row.concept+" · "+row.period_label+" · $"+row.amount+" · "+row.status;}
+      if(type==="result"){title=row.students?.full_name||"Alumno/a";detail=row.exam_name+" · "+row.period_label+" · Escrito: "+(row.written_grade??"—")+" · Oral: "+(row.oral_grade??"—")+" · Final: "+(row.final_grade??"—");}
+      if(type==="report"){title=row.students?.full_name||"Alumno/a";detail=row.period_label+" · Clases: "+(row.classes_count??"—")+" · Inasistencias: "+(row.absences_count??"—");}
+      if(type==="date"){title=row.title;detail=row.course+" · "+row.group_name+" · "+row.exam_date+" · "+(row.exam_type||"");}
+      info.append(make("strong","",title),make("small","",detail));
+      const actions=make("div","record-actions");
+      const tag=make("span","pill"+(row.visible_to_family?" published":""),row.visible_to_family?"Publicado":"Privado");actions.append(tag);
+      const del=make("button","secondary","Eliminar");del.type="button";del.addEventListener("click",()=>deleteRecord(type,row.id));actions.append(del);
+      item.append(info,actions);target.append(item);
+    });
+  }
+
+  async function deleteRecord(type,id) {
+    const map={student:"students",fee:"fee_records",result:"exam_results",report:"student_reports",date:"exam_dates"};
+    if(!confirm("¿Seguro que querés eliminar este registro? Esta acción no se puede deshacer."))return;
+    const {error}=await db.from(map[type]).delete().eq("id",id);
+    if(error){alert("No se pudo eliminar: "+error.message);return;}
+    await loadAll();
+  }
+
+  async function submitForm(id, table, statusId, transform) {
+    const form=$(id);
+    form.addEventListener("submit",async event=>{
+      event.preventDefault();
+      const button=form.querySelector('button[type="submit"]');button.disabled=true;
+      status(statusId,"Guardando…");
+      try{
+        const payload=transform(formObject(form));
+        const {error}=await db.from(table).insert(payload);
+        if(error)throw error;
+        form.reset();status(statusId,"Guardado correctamente.","success");await loadAll();
+      }catch(error){status(statusId,error.message||"No se pudo guardar el registro.","error");}
+      finally{button.disabled=false;}
+    });
+  }
+
+  submitForm("student-form","students","student-status",d=>({full_name:d.full_name.trim(),document_number:d.document_number.trim(),course:d.course,group_name:d.group_name.trim()}));
+  submitForm("fee-form","fee_records","fee-status-msg",d=>({student_id:d.student_id,concept:d.concept,period_label:d.period_label.trim(),amount:Number(d.amount),status:d.status,due_date:nullableDate(d.due_date),paid_at:nullableDate(d.paid_at),visible_to_family:Boolean(d.visible_to_family)}));
+  submitForm("result-form","exam_results","result-status",d=>({student_id:d.student_id,exam_name:d.exam_name.trim(),period_label:d.period_label.trim(),written_grade:nullableNumber(d.written_grade),oral_grade:nullableNumber(d.oral_grade),final_grade:nullableNumber(d.final_grade),teacher_feedback:d.teacher_feedback?.trim()||null,visible_to_family:Boolean(d.visible_to_family),published_at:d.visible_to_family?new Date().toISOString():null}));
+  submitForm("report-form","student_reports","report-status",d=>({student_id:d.student_id,period_label:d.period_label.trim(),classes_count:nullableNumber(d.classes_count),absences_count:nullableNumber(d.absences_count),tasks_summary:d.tasks_summary?.trim()||null,progress_summary:d.progress_summary?.trim()||null,teacher_comment:d.teacher_comment?.trim()||null,visible_to_family:Boolean(d.visible_to_family),published_at:d.visible_to_family?new Date().toISOString():null}));
+  submitForm("date-form","exam_dates","date-status",d=>({course:d.course,group_name:d.group_name.trim(),title:d.title.trim(),exam_type:d.exam_type?.trim()||null,exam_date:d.exam_date,starts_at:d.starts_at||null,contents:d.contents?.trim()||null,modality:d.modality?.trim()||null,visible_to_family:Boolean(d.visible_to_family)}));
+  submitForm("guardian-form","guardians","guardian-status",d=>({student_id:d.student_id,user_id:d.user_id.trim(),relationship:d.relationship?.trim()||null}));
+
+  document.querySelectorAll(".tab").forEach(tab=>tab.addEventListener("click",()=>{
+    document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===tab));
+    document.querySelectorAll(".tab-panel").forEach(p=>p.classList.toggle("hidden",p.id!=="tab-"+tab.dataset.tab));
+  }));
+  $("login-form").addEventListener("submit",async event=>{
+    event.preventDefault();const button=$("login-button");button.disabled=true;status("login-status","Verificando cuenta…");
+    const email=$("email").value.trim(),password=$("password").value;
+    const {data,error}=await db.auth.signInWithPassword({email,password});
+    button.disabled=false;
+    if(error){status("login-status","No se pudo ingresar. Revisá el correo y la contraseña.", "error");return;}
+    await enterDashboard(data.user);
+  });
+  $("logout-button").addEventListener("click",async()=>{await db.auth.signOut();location.reload();});
+
+  db.auth.getSession().then(({data})=>{if(data.session)enterDashboard(data.session.user);});
+})();
+</script>
+</body>
+</html>
