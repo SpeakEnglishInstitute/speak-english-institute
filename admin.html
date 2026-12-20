@@ -175,13 +175,15 @@
       <section id="tab-guardians" class="tab-panel hidden">
         <div class="content-grid">
           <form id="guardian-form" class="panel">
-            <h2>Vincular cuenta familiar</h2><p class="section-note">Primero creá la cuenta de la familia en Authentication → Users. Después pegá su UID para vincularla al alumno/a.</p>
+            <h2>Vincular cuenta familiar</h2><p class="section-note">Creá primero la cuenta en Supabase Authentication → Users. Después completá los datos para identificarla en este panel.</p>
             <div class="field"><label for="guardian-student">Alumno/a</label><select id="guardian-student" name="student_id" required></select></div>
+            <div class="field"><label for="guardian-name">Nombre del familiar</label><input id="guardian-name" name="guardian_name" placeholder="Ej.: María Pérez" required></div>
+            <div class="field"><label for="guardian-email">Correo de la cuenta familiar</label><input id="guardian-email" name="guardian_email" type="email" placeholder="El mismo correo usado en Supabase" required></div>
             <div class="field"><label for="guardian-uid">UID de la cuenta familiar</label><input id="guardian-uid" name="user_id" placeholder="UUID de Supabase Auth" required></div>
             <div class="field"><label for="guardian-relationship">Vínculo</label><input id="guardian-relationship" name="relationship" placeholder="Madre, padre, tutor/a"></div>
-            <p class="status" id="guardian-status" role="status"></p><button type="submit">Vincular familia</button>
+            <p class="status" id="guardian-status" role="status"></p><button type="submit">Guardar vínculo</button>
           </form>
-          <div class="panel"><h2>Cómo habilitar a una familia</h2><p class="section-note">Por seguridad, las cuentas se crean de forma controlada desde Supabase. No uses el DNI como contraseña.</p><div class="empty">1. Authentication → Users → Add user.<br><br>2. Creá la cuenta con el correo de la familia y una contraseña inicial que puedan cambiar.<br><br>3. Copiá el UID del usuario creado.<br><br>4. Volvé acá y vinculá el UID con el alumno/a correspondiente.</div></div>
+          <div class="panel"><h2>Familias vinculadas</h2><p class="section-note">Cuentas que pueden consultar los datos publicados de cada alumno/a.</p><div id="guardians-list"><div class="empty">Cargando vínculos…</div></div><div class="empty" style="margin-top:14px">Para actualizar un vínculo existente, seleccioná el mismo alumno y cuenta, y guardá los datos corregidos. Se actualizará el registro sin duplicarlo.</div></div>
         </div>
       </section>
     </section>
@@ -239,9 +241,10 @@
       db.from("fee_records").select("*, students(full_name)").order("created_at", { ascending: false }),
       db.from("exam_results").select("*, students(full_name)").order("created_at", { ascending: false }),
       db.from("student_reports").select("*, students(full_name)").order("created_at", { ascending: false }),
-      db.from("exam_dates").select("*").order("exam_date")
+      db.from("exam_dates").select("*").order("exam_date"),
+      db.from("guardians").select("*, students(full_name, group_name)").order("created_at", { ascending: false })
     ]);
-    const keys = ["students", "fees", "results", "reports", "dates"];
+    const keys = ["students", "fees", "results", "reports", "dates", "guardians"];
     for (let i=0;i<requests.length;i++) {
       if (requests[i].error) throw requests[i].error;
       loaded[keys[i]] = requests[i].data || [];
@@ -253,6 +256,7 @@
     renderList("results-list", loaded.results, "result");
     renderList("reports-list", loaded.reports, "report");
     renderList("dates-list", loaded.dates, "date");
+    renderList("guardians-list", loaded.guardians, "guardian");
   }
 
   function updateStudentSelects() {
@@ -277,6 +281,12 @@
       let title="", detail="";
       const extra=[];
       if(type==="student"){title=row.full_name;detail="DNI "+row.document_number+" · "+row.course+" · "+row.group_name;}
+      if(type==="guardian"){
+        title=row.guardian_name||"Cuenta familiar vinculada";
+        detail=(row.students?.full_name||"Alumno/a")+" · "+(row.students?.group_name||"")+(row.relationship?" · "+row.relationship:"");
+        if(row.guardian_email)extra.push("Correo: "+row.guardian_email);
+        extra.push("UID: "+row.user_id);
+      }
       if(type==="fee"){
         title=row.students?.full_name||"Alumno/a";
         detail=row.concept+" · "+row.period_label+" · $"+row.amount+" · "+row.status;
@@ -305,14 +315,15 @@
       info.append(make("strong","",title),make("small","",detail));
       extra.forEach(text=>info.append(make("small","record-extra",text)));
       const actions=make("div","record-actions");
-      const tag=make("span","pill"+(row.visible_to_family?" published":""),row.visible_to_family?"Publicado":"Privado");actions.append(tag);
-      const del=make("button","secondary","Eliminar");del.type="button";del.addEventListener("click",()=>deleteRecord(type,row.id));actions.append(del);
+      if(type==="guardian"){actions.append(make("span","pill published","Vinculado"));}
+      else {const tag=make("span","pill"+(row.visible_to_family?" published":""),row.visible_to_family?"Publicado":"Privado");actions.append(tag);}
+      const del=make("button","secondary",type==="guardian"?"Desvincular":"Eliminar");del.type="button";del.addEventListener("click",()=>deleteRecord(type,row.id));actions.append(del);
       item.append(info,actions);target.append(item);
     });
   }
 
   async function deleteRecord(type,id) {
-    const map={student:"students",fee:"fee_records",result:"exam_results",report:"student_reports",date:"exam_dates"};
+    const map={student:"students",fee:"fee_records",result:"exam_results",report:"student_reports",date:"exam_dates",guardian:"guardians"};
     if(!confirm("¿Seguro que querés eliminar este registro? Esta acción no se puede deshacer."))return;
     const {error}=await db.from(map[type]).delete().eq("id",id);
     if(error){alert("No se pudo eliminar: "+error.message);return;}
@@ -340,7 +351,28 @@
   submitForm("result-form","exam_results","result-status",d=>({student_id:d.student_id,exam_name:d.exam_name.trim(),period_label:d.period_label.trim(),written_grade:nullableNumber(d.written_grade),oral_grade:nullableNumber(d.oral_grade),final_grade:nullableNumber(d.final_grade),teacher_feedback:d.teacher_feedback?.trim()||null,visible_to_family:Boolean(d.visible_to_family),published_at:d.visible_to_family?new Date().toISOString():null}));
   submitForm("report-form","student_reports","report-status",d=>({student_id:d.student_id,period_label:d.period_label.trim(),classes_count:nullableNumber(d.classes_count),absences_count:nullableNumber(d.absences_count),tasks_summary:d.tasks_summary?.trim()||null,progress_summary:d.progress_summary?.trim()||null,teacher_comment:d.teacher_comment?.trim()||null,visible_to_family:Boolean(d.visible_to_family),published_at:d.visible_to_family?new Date().toISOString():null}));
   submitForm("date-form","exam_dates","date-status",d=>({course:d.course,group_name:d.group_name.trim(),title:d.title.trim(),exam_type:d.exam_type?.trim()||null,exam_date:d.exam_date,starts_at:d.starts_at||null,contents:d.contents?.trim()||null,modality:d.modality?.trim()||null,visible_to_family:Boolean(d.visible_to_family)}));
-  submitForm("guardian-form","guardians","guardian-status",d=>({student_id:d.student_id,user_id:d.user_id.trim(),relationship:d.relationship?.trim()||null}));
+  $("guardian-form").addEventListener("submit",async event=>{
+    event.preventDefault();
+    const form=event.currentTarget,button=form.querySelector('button[type="submit"]');
+    const d=formObject(form);
+    button.disabled=true;status("guardian-status","Guardando vínculo…");
+    try{
+      const payload={
+        student_id:d.student_id,
+        user_id:d.user_id.trim(),
+        guardian_name:d.guardian_name.trim(),
+        guardian_email:d.guardian_email.trim().toLowerCase(),
+        relationship:d.relationship?.trim()||null
+      };
+      const {error}=await db.from("guardians").upsert(payload,{onConflict:"user_id,student_id"});
+      if(error)throw error;
+      form.reset();
+      status("guardian-status","Vínculo guardado correctamente.","success");
+      await loadAll();
+    }catch(error){
+      status("guardian-status",error.message||"No se pudo guardar el vínculo.","error");
+    }finally{button.disabled=false;}
+  });
 
   document.querySelectorAll(".tab").forEach(tab=>tab.addEventListener("click",()=>{
     document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===tab));
