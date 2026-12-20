@@ -33,6 +33,8 @@ create table if not exists public.guardians (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
   student_id uuid not null references public.students(id) on delete cascade,
+  guardian_name text,
+  guardian_email text,
   relationship text,
   created_at timestamptz not null default pg_catalog.now(),
   unique (user_id, student_id)
