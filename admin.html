@@ -37,6 +37,11 @@
     .record-actions{display:flex;flex-direction:column;gap:6px;align-items:flex-end}.record-actions button{padding:7px 11px;font-size:10px}
     .pill{display:inline-block;border-radius:999px;padding:4px 8px;font-size:9px;font-weight:800;background:#edf2f8;color:var(--blue)}
     .pill.published{background:#e9f6ef;color:#177c58}.empty{background:var(--pale);border-radius:12px;padding:16px;font-size:12px;color:var(--muted)}
+
+    .record-info{flex:1;min-width:0;overflow-wrap:anywhere}
+    .record-extra{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;margin-top:6px;color:#53647b}
+    .record{align-items:flex-start}
+    .record-actions{flex-shrink:0}
     .note{padding:14px 16px;background:#fff7f7;border:1px solid #f1d5d8;border-radius:12px;color:#71434a;font-size:11px;line-height:1.6;margin:20px 0}
     .inline{display:flex;gap:9px;align-items:center}.inline input{width:auto}
     @media(max-width:780px){.content-grid{grid-template-columns:1fr}.panel{padding:19px}.wrap{width:min(100% - 26px,1100px)}}
@@ -268,14 +273,37 @@
     if(!rows.length){target.append(make("div","empty","Todavía no hay registros."));return;}
     rows.forEach(row=>{
       const item=make("div","record");
-      const info=make("div","");
+      const info=make("div","record-info");
       let title="", detail="";
+      const extra=[];
       if(type==="student"){title=row.full_name;detail="DNI "+row.document_number+" · "+row.course+" · "+row.group_name;}
-      if(type==="fee"){title=row.students?.full_name||"Alumno/a";detail=row.concept+" · "+row.period_label+" · $"+row.amount+" · "+row.status;}
-      if(type==="result"){title=row.students?.full_name||"Alumno/a";detail=row.exam_name+" · "+row.period_label+" · Escrito: "+(row.written_grade??"—")+" · Oral: "+(row.oral_grade??"—")+" · Final: "+(row.final_grade??"—");}
-      if(type==="report"){title=row.students?.full_name||"Alumno/a";detail=row.period_label+" · Clases: "+(row.classes_count??"—")+" · Inasistencias: "+(row.absences_count??"—");}
-      if(type==="date"){title=row.title;detail=row.course+" · "+row.group_name+" · "+row.exam_date+" · "+(row.exam_type||"");}
+      if(type==="fee"){
+        title=row.students?.full_name||"Alumno/a";
+        detail=row.concept+" · "+row.period_label+" · $"+row.amount+" · "+row.status;
+        if(row.due_date)extra.push("Vencimiento: "+row.due_date);
+        if(row.paid_at)extra.push("Fecha de pago: "+row.paid_at);
+      }
+      if(type==="result"){
+        title=row.students?.full_name||"Alumno/a";
+        detail=row.exam_name+" · "+row.period_label+" · Escrito: "+(row.written_grade??"—")+" · Oral: "+(row.oral_grade??"—")+" · Final: "+(row.final_grade??"—");
+        if(row.teacher_feedback)extra.push("Observación docente: "+row.teacher_feedback);
+      }
+      if(type==="report"){
+        title=row.students?.full_name||"Alumno/a";
+        detail=row.period_label+" · Clases: "+(row.classes_count??"—")+" · Inasistencias: "+(row.absences_count??"—");
+        if(row.tasks_summary)extra.push("Tareas: "+row.tasks_summary);
+        if(row.progress_summary)extra.push("Progreso: "+row.progress_summary);
+        if(row.teacher_comment)extra.push("Comentario docente: "+row.teacher_comment);
+      }
+      if(type==="date"){
+        title=row.title;
+        detail=row.course+" · "+row.group_name+" · "+row.exam_date+" · "+(row.exam_type||"");
+        if(row.starts_at)extra.push("Horario: "+row.starts_at);
+        if(row.contents)extra.push("Contenidos: "+row.contents);
+        if(row.modality)extra.push("Modalidad: "+row.modality);
+      }
       info.append(make("strong","",title),make("small","",detail));
+      extra.forEach(text=>info.append(make("small","record-extra",text)));
       const actions=make("div","record-actions");
       const tag=make("span","pill"+(row.visible_to_family?" published":""),row.visible_to_family?"Publicado":"Privado");actions.append(tag);
       const del=make("button","secondary","Eliminar");del.type="button";del.addEventListener("click",()=>deleteRecord(type,row.id));actions.append(del);
