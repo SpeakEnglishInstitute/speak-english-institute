@@ -60,6 +60,27 @@
     .item-copy p{margin:0}
     .item-arrow{font-size:25px;line-height:1;color:#778396;text-align:right}
     .item:hover .item-arrow{color:var(--red)}
+
+    .auth-panel{display:grid;grid-template-columns:1fr 1fr;gap:30px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:25px;margin:25px 0 34px;box-shadow:0 12px 35px #173b7008}
+    .auth-copy h2{font:800 24px Manrope;color:var(--blue);margin:9px 0}
+    .auth-copy p{font-size:12px;color:var(--muted);line-height:1.75;margin:0;max-width:410px}
+    .auth-form{display:grid;gap:8px}
+    .auth-form label,.student-switch label{font-size:11px;color:var(--blue);font-weight:800}
+    .auth-form input,.student-switch select{font:13px "DM Sans";border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff;width:100%;color:var(--ink)}
+    .auth-form button,.logout-button{border:0;background:var(--red);color:#fff;padding:12px 18px;border-radius:999px;font:700 12px "DM Sans";cursor:pointer;justify-self:start;margin-top:5px}
+    .auth-status{font-size:11px;color:var(--muted);min-height:16px;margin:0;line-height:1.6}
+    .auth-status.error{color:#b32632}.auth-status.success{color:#177c58}
+    .hidden{display:none!important}
+    .family-toolbar{display:flex;align-items:end;gap:16px;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px 20px;margin:20px 0}
+    .family-toolbar p{font:800 16px Manrope;color:var(--blue);margin:5px 0 0}
+    .student-switch{display:grid;gap:6px;min-width:220px}
+    .logout-button{background:#edf2f8;color:var(--blue);margin:0}
+    .data-stack{display:grid;gap:9px}
+    .data-card{background:var(--pale);border:1px solid var(--line);border-radius:12px;padding:13px 15px}
+    .data-card strong{display:block;font:800 13px Manrope;color:var(--blue);margin-bottom:6px}
+    .data-card p{font-size:11px;color:var(--muted);line-height:1.7;margin:3px 0}
+    .data-card .grade{font-weight:800;color:var(--red)}
+    @media(max-width:720px){.auth-panel{grid-template-columns:1fr;gap:18px;padding:19px}.family-toolbar{align-items:stretch;flex-direction:column}.student-switch{min-width:0}.logout-button{align-self:flex-start}}
   </style>
 </head>
 <body>
@@ -79,8 +100,31 @@
         <aside class="hero-note"><strong>¡Bienvenidas las familias!</strong>Un espacio sencillo para acompañar y consultar el recorrido de cada alumno/a.</aside>
       </section>
 
-      <div class="notice"><span aria-hidden="true">ⓘ</span><div><b>Tu información, protegida</b><br>Este espacio está pensado para que cada familia pueda consultar la información académica y administrativa de su alumno/a. Para mostrar datos personales, activaremos un acceso seguro con una verificación adicional al DNI.</div></div>
+      <section id="family-login" class="auth-panel">
+        <div class="auth-copy">
+          <span class="tag">Acceso privado</span>
+          <h2>Ingresá al portal</h2>
+          <p>Usá el correo y la contraseña de tu cuenta familiar. Speak vinculará tu acceso con la información de tu alumno/a.</p>
+        </div>
+        <form id="family-login-form" class="auth-form">
+          <label for="family-email">Correo electrónico</label>
+          <input id="family-email" type="email" autocomplete="username" required placeholder="familia@correo.com">
+          <label for="family-password">Contraseña</label>
+          <input id="family-password" type="password" autocomplete="current-password" required placeholder="Tu contraseña">
+          <button type="submit" id="family-login-button">Ingresar →</button>
+          <p id="family-login-status" class="auth-status" role="status"></p>
+        </form>
+      </section>
 
+      <section id="family-dashboard" class="hidden">
+        <div class="family-toolbar">
+          <div><span class="tag">Cuenta familiar</span><p id="family-welcome">Información de tu alumno/a.</p></div>
+          <div class="student-switch"><label for="family-student-select">Alumno/a</label><select id="family-student-select"></select></div>
+          <button id="family-logout" class="logout-button" type="button">Cerrar sesión</button>
+        </div>
+        <div class="notice"><span aria-hidden="true">ⓘ</span><div>La información que aparece acá fue publicada por Speak para la cuenta familiar vinculada.</div></div>
+
+      <section id="family-dashboard" class="hidden">
       <section aria-labelledby="sections-title">
         <div class="section-heading">
           <h2 id="sections-title">Portal de alumnos</h2>
@@ -114,32 +158,112 @@
         <article class="detail" id="arancelaria">
           <div><div class="detail-label">Administración</div><h3>Situación arancelaria</h3></div>
           <div class="detail-content">
-            <div class="empty"><span aria-hidden="true">▣</span> Acá se podrá consultar la situación de cuotas, matrícula y cuadernillo. La información individual estará disponible cuando activemos el acceso seguro.</div>
+            <div id="fees-data" class="data-stack"><div class="empty">Ingresá para consultar esta información.</div></div>
           </div>
         </article>
         <article class="detail" id="resultados">
           <div><div class="detail-label">Desempeño académico</div><h3>Resultados de exámenes</h3></div>
           <div class="detail-content">
-            <div class="empty"><span aria-hidden="true">▥</span> Acá se mostrarán las notas del examen escrito, la evaluación oral y el resultado final de cada instancia.</div>
+            <div id="results-data" class="data-stack"><div class="empty">Ingresá para consultar esta información.</div></div>
           </div>
         </article>
         <article class="detail" id="reportes">
           <div><div class="detail-label">Seguimiento del alumno/a</div><h3>Reportes</h3></div>
           <div class="detail-content">
-            <div class="empty"><span aria-hidden="true">▤</span> Acá se podrán consultar asistencia, cumplimiento de tareas y avances en el aprendizaje.</div>
+            <div id="reports-data" class="data-stack"><div class="empty">Ingresá para consultar esta información.</div></div>
           </div>
         </article>
         <article class="detail" id="fechas-examen">
           <div><div class="detail-label">Organización académica</div><h3>Fechas de examen</h3></div>
           <div class="detail-content">
-            <div class="empty"><span aria-hidden="true">▦</span> Acá se publicarán las próximas fechas de examen, los contenidos que se evaluarán y la modalidad de cada instancia.</div>
+            <div id="dates-data" class="data-stack"><div class="empty">Ingresá para consultar esta información.</div></div>
           </div>
         </article>
       </section>
+</section>
       <div class="foot">Speak English Institute · Aprendé. Crecé. Hablá.</div>
     </main>
   </div>
 
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/supabase-client.js"></script>
+<script>
+(function () {
+  const db=window.speakSupabase;
+  const $=id=>document.getElementById(id);
+  const loginStatus=$("family-login-status");
+  if(!db){loginStatus.textContent="No se pudo conectar el portal. Recargá la página.";loginStatus.className="auth-status error";return;}
+  let linkedStudents=[];
+
+  function safe(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=String(text);return n;}
+  function fmtDate(v){if(!v)return "—";const d=new Date(v+"T00:00:00");return Number.isNaN(d.getTime())?v:d.toLocaleDateString("es-AR");}
+  function setStatus(message,error){loginStatus.textContent=message||"";loginStatus.className="auth-status"+(error?" error":"");}
+  function fill(target,rows,kind){
+    const el=$(target);el.replaceChildren();
+    if(!rows||!rows.length){el.append(safe("div","empty","Todavía no hay información publicada para esta sección."));return;}
+    rows.forEach(row=>{
+      const card=safe("div","data-card");
+      let title="",details=[];
+      if(kind==="fee"){title=row.concept+" · "+row.period_label;details=["Importe: $"+row.amount,"Estado: "+row.status,"Vencimiento: "+fmtDate(row.due_date),row.paid_at?"Fecha de pago: "+fmtDate(row.paid_at):""];}
+      if(kind==="result"){title=row.exam_name+" · "+row.period_label;details=["Escrito: "+(row.written_grade??"—"),"Oral: "+(row.oral_grade??"—"),"Final: "+(row.final_grade??"—"),row.teacher_feedback||""];}
+      if(kind==="report"){title="Reporte · "+row.period_label;details=["Clases dictadas: "+(row.classes_count??"—"),"Inasistencias: "+(row.absences_count??"—"),row.tasks_summary?"Tareas: "+row.tasks_summary:"",row.progress_summary?"Progreso: "+row.progress_summary:"",row.teacher_comment||""];}
+      if(kind==="date"){title=row.title;details=["Fecha: "+fmtDate(row.exam_date),"Horario: "+(row.starts_at||"A confirmar"),row.exam_type?"Tipo: "+row.exam_type:"",row.contents?"Contenidos: "+row.contents:"",row.modality?"Modalidad: "+row.modality:""];}
+      card.append(safe("strong","",title));
+      details.filter(Boolean).forEach(text=>card.append(safe("p","",text)));
+      el.append(card);
+    });
+  }
+
+  async function loadStudent(studentId){
+    const student=linkedStudents.find(s=>s.id===studentId);
+    if(!student)return;
+    $("family-welcome").textContent="Información de "+student.full_name+" · "+student.course+" · "+student.group_name;
+    const queries=await Promise.all([
+      db.from("fee_records").select("*").eq("student_id",studentId).eq("visible_to_family",true).order("created_at",{ascending:false}),
+      db.from("exam_results").select("*").eq("student_id",studentId).eq("visible_to_family",true).order("created_at",{ascending:false}),
+      db.from("student_reports").select("*").eq("student_id",studentId).eq("visible_to_family",true).order("created_at",{ascending:false}),
+      db.from("exam_dates").select("*").eq("group_name",student.group_name).eq("visible_to_family",true).order("exam_date")
+    ]);
+    const errors=queries.filter(q=>q.error);
+    if(errors.length){alert("No se pudo cargar toda la información. Contactá a Speak.");return;}
+    fill("fees-data",queries[0].data,"fee");
+    fill("results-data",queries[1].data,"result");
+    fill("reports-data",queries[2].data,"report");
+    fill("dates-data",queries[3].data,"date");
+  }
+
+  async function finishLogin(user){
+    const {data:role,error:roleError}=await db.from("user_roles").select("role").eq("user_id",user.id).maybeSingle();
+    if(!roleError&&role?.role==="admin"){location.href="admin.html";return;}
+    const {data:links,error}=await db.from("guardians").select("student_id").eq("user_id",user.id);
+    if(error||!links?.length){await db.auth.signOut();setStatus("Esta cuenta todavía no está vinculada a un alumno/a. Comunicate con Speak.",true);return;}
+    const ids=[...new Set(links.map(x=>x.student_id))];
+    const {data:rows,error:studentsError}=await db.from("students").select("id,full_name,course,group_name").in("id",ids).eq("is_active",true);
+    if(studentsError||!rows?.length){await db.auth.signOut();setStatus("No encontramos alumnos activos vinculados a esta cuenta.",true);return;}
+    linkedStudents=rows;
+    const select=$("family-student-select");select.replaceChildren();
+    rows.forEach(st=>{const option=safe("option","",st.full_name+" · "+st.group_name);option.value=st.id;select.append(option);});
+    $("family-login").classList.add("hidden");
+    $("family-dashboard").classList.remove("hidden");
+    document.querySelectorAll("#family-dashboard .detail").forEach(x=>x.classList.remove("hidden"));
+    await loadStudent(rows[0].id);
+  }
+
+  $("family-login-form").addEventListener("submit",async event=>{
+    event.preventDefault();const button=$("family-login-button");button.disabled=true;setStatus("Verificando acceso…");
+    const email=$("family-email").value.trim(),password=$("family-password").value;
+    const {data,error}=await db.auth.signInWithPassword({email,password});
+    button.disabled=false;
+    if(error){setStatus("No se pudo ingresar. Revisá el correo y la contraseña.",true);return;}
+    await finishLogin(data.user);
+  });
+  $("family-student-select").addEventListener("change",event=>loadStudent(event.target.value));
+  $("family-logout").addEventListener("click",async()=>{await db.auth.signOut();location.reload();});
+  db.auth.getSession().then(({data})=>{if(data.session)finishLogin(data.session.user);});
+})();
+</script>
 
 </body>
 </html>
