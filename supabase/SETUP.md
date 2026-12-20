@@ -36,6 +36,23 @@ El DNI por sí solo no es una contraseña: suele ser conocido o aparecer en docu
 
 La autenticación y el vínculo entre cuenta y alumno se conectarán en la siguiente etapa. No introducir datos reales hasta haber probado que una cuenta familiar no puede consultar los registros de otra familia.
 
+## Conexión web implementada
+
+La web estática de GitHub Pages usa estos archivos:
+
+- `assets/js/supabase-client.js`: URL del proyecto y Publishable key. Esta clave es pública y está diseñada para aplicaciones de navegador.
+- `admin.html`: acceso de administración con correo y contraseña; verifica el rol `admin` antes de mostrar el panel.
+- `espacio-familias.html`: acceso familiar con correo y contraseña; muestra solo los estudiantes vinculados a la cuenta y los registros marcados como visibles.
+
+El panel permite cargar alumnos, aranceles, resultados, reportes y fechas de examen, además de vincular cuentas familiares con estudiantes.
+
+### Acceso a las páginas
+
+- Administración: `/admin.html`
+- Portal de familias: `/espacio-familias.html`
+
+Las cuentas de las familias se crean en **Authentication → Users** de Supabase. Luego, desde el panel de administración, se vinculan al alumno usando el UID de Auth. No uses el DNI como única credencial de acceso.
+
 ## Conectar el sitio
 
 Cuando el proyecto de Supabase esté creado, para configurar el sitio solo se necesitarán:
