@@ -36,6 +36,12 @@ El DNI por sí solo no es una contraseña: suele ser conocido o aparecer en docu
 
 La autenticación y el vínculo entre cuenta y alumno se conectarán en la siguiente etapa. No introducir datos reales hasta haber probado que una cuenta familiar no puede consultar los registros de otra familia.
 
+## Actualizar datos visibles de familias
+
+Después de la primera configuración, ejecutar una vez el archivo `supabase/migrations/002_guardian_contact_details.sql` desde **SQL Editor → New query**. Agrega el nombre y correo de contacto de cada familiar a la tabla `guardians`, sin borrar vínculos existentes.
+
+En el panel Administración → **Vincular familias**, volver a guardar el vínculo existente con el mismo alumno y UID, completando nombre, correo y parentesco. La operación actualiza el vínculo existente en vez de duplicarlo.
+
 ## Conexión web implementada
 
 La web estática de GitHub Pages usa estos archivos:
