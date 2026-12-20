@@ -69,6 +69,15 @@
     .calendar-dot{width:7px;height:7px;border-radius:50%;display:inline-block;background:#cbd3df}
     @media(max-width:780px){.year-calendar{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:420px){.year-calendar{grid-template-columns:1fr 1fr;gap:7px}.month-card{padding:9px 7px}.month-dates span{font-size:8px;padding:3px 0}.calendar-intro{align-items:flex-start;gap:14px}}
+
+    .grid{grid-template-columns:1fr;gap:10px;margin-bottom:34px}
+    .item{display:grid;grid-template-columns:48px minmax(0,1fr) 18px;align-items:center;gap:15px;min-height:86px;padding:15px 18px}
+    .item-icon{width:42px;height:42px;margin:0}
+    .item-copy{min-width:0}
+    .item-copy h3{margin:0 0 4px}
+    .item-copy p{margin:0}
+    .item-arrow{font-size:25px;line-height:1;color:#778396;text-align:right}
+    .item:hover .item-arrow{color:var(--red)}
   </style>
 </head>
 <body>
@@ -88,7 +97,7 @@
         <aside class="hero-note"><strong>¡Bienvenidas las familias!</strong>Queremos que tengan a mano la información importante del instituto, de una manera clara y sencilla.</aside>
       </section>
 
-      <div class="notice"><span aria-hidden="true">ⓘ</span><div><b>Una primera etapa del portal</b><br>Estamos preparando este espacio para compartir información general con todas las familias. Los datos personales, calificaciones e informes individuales necesitarán un acceso seguro; el DNI por sí solo no funciona como contraseña.</div></div>
+      <div class="notice"><span aria-hidden="true">ⓘ</span><div><b>Tu información, protegida</b><br>Este portal reunirá información académica y administrativa. Las consultas personales —como pagos, calificaciones y reportes— se habilitarán cuando esté listo el acceso seguro de cada alumno/a. El DNI podrá identificar al estudiante, pero necesitaremos una verificación adicional para proteger sus datos.</div></div>
 
       <section aria-labelledby="sections-title">
         <div class="section-heading">
@@ -96,42 +105,63 @@
           <p>Elegí una sección para consultar la información.</p>
         </div>
         <div class="grid">
-          <a class="item" href="#calendario">
-            <span class="item-icon" aria-hidden="true">▦</span>
-            <h3>Calendario</h3>
-            <p>Fechas importantes, exámenes, reuniones, eventos y actividades.</p>
-            <span class="jump">Ver calendario →</span>
+          <a class="item" href="#arancelaria">
+            <span class="item-icon" aria-hidden="true">▣</span>
+            <span class="item-copy"><h3>Situación arancelaria</h3><p>Cuotas, matrícula y cuadernillo.</p></span>
+            <span class="item-arrow" aria-hidden="true">›</span>
           </a>
-          <a class="item" href="#evaluaciones">
-            <span class="item-icon" aria-hidden="true">✓</span>
-            <h3>Evaluaciones</h3>
-            <p>Contenidos, modalidades y fechas de las evaluaciones.</p>
-            <span class="jump">Ver evaluaciones →</span>
+          <a class="item" href="#resultados">
+            <span class="item-icon" aria-hidden="true">▥</span>
+            <span class="item-copy"><h3>Resultados de exámenes</h3><p>Notas del escrito, del oral y resultado final.</p></span>
+            <span class="item-arrow" aria-hidden="true">›</span>
+          </a>
+          <a class="item" href="#reportes">
+            <span class="item-icon" aria-hidden="true">▤</span>
+            <span class="item-copy"><h3>Reportes</h3><p>Asistencia, tareas y progreso del alumno/a.</p></span>
+            <span class="item-arrow" aria-hidden="true">›</span>
+          </a>
+          <a class="item" href="#fechas-examen">
+            <span class="item-icon" aria-hidden="true">▦</span>
+            <span class="item-copy"><h3>Fechas de examen</h3><p>Cuándo y cómo se rinde cada evaluación.</p></span>
+            <span class="item-arrow" aria-hidden="true">›</span>
           </a>
           <a class="item" href="#comunicados">
             <span class="item-icon" aria-hidden="true">✉</span>
-            <h3>Comunicados</h3>
-            <p>Avisos importantes, novedades y mensajes del instituto.</p>
-            <span class="jump">Ver comunicados →</span>
+            <span class="item-copy"><h3>Comunicados</h3><p>Avisos importantes y novedades de Speak.</p></span>
+            <span class="item-arrow" aria-hidden="true">›</span>
           </a>
         </div>
       </section>
 
       <section class="details" aria-label="Información de las familias">
-        <article class="detail" id="calendario">
-          <div><div class="detail-label">Fechas importantes</div><h3>Calendario</h3></div>
+        <article class="detail" id="arancelaria">
+          <div><div class="detail-label">Administración</div><h3>Situación arancelaria</h3></div>
+          <div class="detail-content">
+            <div class="empty"><span aria-hidden="true">▣</span> Acá se podrá consultar la situación de cuotas, matrícula y cuadernillo. La información individual estará disponible cuando activemos el acceso seguro.</div>
+          </div>
+        </article>
+        <article class="detail" id="resultados">
+          <div><div class="detail-label">Desempeño académico</div><h3>Resultados de exámenes</h3></div>
+          <div class="detail-content">
+            <div class="empty"><span aria-hidden="true">▥</span> Acá se mostrarán las notas del examen escrito, la evaluación oral y el resultado final de cada instancia.</div>
+          </div>
+        </article>
+        <article class="detail" id="reportes">
+          <div><div class="detail-label">Seguimiento del alumno/a</div><h3>Reportes</h3></div>
+          <div class="detail-content">
+            <div class="empty"><span aria-hidden="true">▤</span> Acá se podrán consultar asistencia, cumplimiento de tareas y avances en el aprendizaje.</div>
+          </div>
+        </article>
+        <article class="detail" id="fechas-examen">
+          <div><div class="detail-label">Organización académica</div><h3>Fechas de examen</h3></div>
           <div class="detail-content">
             <div class="calendar-intro">
               <div><span class="calendar-year">CICLO LECTIVO</span><strong class="calendar-year-number">2027</strong></div>
-              <p>Consultá el calendario anual de Speak. Las fechas de inicio, evaluaciones, encuentros y actividades especiales se irán incorporando cuando estén confirmadas.</p>
+              <p>Consultá el calendario anual de Speak. Vamos a incorporar las fechas de cada examen y su modalidad cuando estén confirmadas.</p>
             </div>
-            <div class="calendar-note"><span aria-hidden="true">ⓘ</span> Por el momento, el calendario muestra los meses del año. Las fechas específicas de Speak todavía están pendientes de confirmación.</div>
+            <div class="calendar-note"><span aria-hidden="true">ⓘ</span> Las fechas específicas de exámenes todavía están pendientes de confirmación.</div>
             <div class="year-calendar" id="year-calendar" aria-label="Calendario anual 2027"></div>
           </div>
-        </article>
-        <article class="detail" id="evaluaciones">
-          <div><div class="detail-label">Acompañamiento académico</div><h3>Evaluaciones</h3></div>
-          <div class="detail-content"><div class="empty"><span aria-hidden="true">✓</span> Próximamente vamos a publicar información sobre contenidos, modalidades y fechas de evaluación.</div></div>
         </article>
         <article class="detail" id="comunicados">
           <div><div class="detail-label">Novedades de Speak</div><h3>Comunicados</h3></div>
