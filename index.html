@@ -42,8 +42,8 @@ section{padding:82px 0}.heading{text-align:center;max-width:650px;margin:0 auto 
 <div class="proofs"><div class="wrap proof-row"><div class="proof"><span>✦</span>Acompañamiento cercano</div><div class="proof"><span>✦</span>Grupos por edad y nivel</div><div class="proof"><span>✦</span>Aprendizaje significativo</div><div class="proof"><span>✦</span>Preparación Cambridge</div></div></div>
 <section id="cursos"><div class="wrap"><div class="heading"><span class="kicker">Encontrá tu lugar</span><h2>Un curso para cada etapa</h2><p>Aprender un idioma es un recorrido. En Speak acompañamos a chicos, adolescentes y adultos con propuestas pensadas para sus necesidades.</p></div>
 <div class="cards">
-<article class="card"><div class="card-img"><img src="assets/kids-speak-hq.webp" alt="Alumnos de Kids trabajando con sus libros y actividades de inglés" loading="lazy" decoding="async"></div><div class="card-body"><span class="small-red">Primeros pasos</span><h3>Kids</h3><p>Un primer acercamiento al inglés a través de experiencias dinámicas, curiosidad y confianza.</p><a class="more" href="#contacto">Conocé Kids <span>→</span></a></div></article>
-<article class="card"><div class="card-img"><img src="assets/teens-speak-hq.webp" alt="Alumnos de Teens recibiendo sus certificados de Speak" loading="lazy" decoding="async"></div><div class="card-body"><span class="small-red">Nuevos desafíos</span><h3>Teens</h3><p>Un espacio para desarrollar habilidades, expresarse y usar el inglés con cada vez más autonomía.</p><a class="more" href="#contacto">Conocé Teens <span>→</span></a></div></article>
+<article class="card"><div class="card-img"><img src="assets/kids-speak-hq.webp" data-speak-photo="kids" alt="Alumnos de Kids trabajando con sus libros y actividades de inglés" loading="lazy" decoding="async"></div><div class="card-body"><span class="small-red">Primeros pasos</span><h3>Kids</h3><p>Un primer acercamiento al inglés a través de experiencias dinámicas, curiosidad y confianza.</p><a class="more" href="#contacto">Conocé Kids <span>→</span></a></div></article>
+<article class="card"><div class="card-img"><img src="assets/teens-speak-hq.webp" data-speak-photo="teens" alt="Alumnos de Teens recibiendo sus certificados de Speak" loading="lazy" decoding="async"></div><div class="card-body"><span class="small-red">Nuevos desafíos</span><h3>Teens</h3><p>Un espacio para desarrollar habilidades, expresarse y usar el inglés con cada vez más autonomía.</p><a class="more" href="#contacto">Conocé Teens <span>→</span></a></div></article>
 <article class="card"><div class="card-img"><img src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=900&q=85" alt="Adultos colaborando en un espacio de aprendizaje"></div><div class="card-body"><span class="small-red">Metas personales</span><h3>Adults</h3><p>Inglés para sumar oportunidades, viajar, estudiar, trabajar o cumplir objetivos personales.</p><a class="more" href="#contacto">Conocé Adults <span>→</span></a></div></article>
 </div></div></section>
 <section class="why" id="propuesta"><div class="wrap why-grid"><div><span class="kicker">Nuestra propuesta</span><h2>Mucho más que aprender palabras.</h2><p class="why-copy">Creemos que aprender inglés también es animarse a participar, descubrir nuevas posibilidades y construir confianza. Por eso buscamos que cada alumno se sienta acompañado y pueda avanzar a su propio ritmo.</p><a class="pill" href="#nosotros">Conocé Speak →</a></div>
@@ -56,5 +56,26 @@ section{padding:82px 0}.heading{text-align:center;max-width:650px;margin:0 auto 
 <section id="contacto"><div class="wrap contact"><div><span class="kicker">Estamos para ayudarte</span><h2>¿Empezamos?</h2><p>¿Querés conocer nuestros cursos o consultar por las inscripciones? Escribinos y te contamos todo lo que necesitás saber.</p></div><div class="contact-card"><h3>Nos encantaría conocerte.</h3><p>Consultanos por niveles, días, horarios y disponibilidad de vacantes.</p><a class="pill" href="https://www.instagram.com/speakenglishwithmel/" target="_blank" rel="noreferrer">Escribinos por Instagram ↗</a></div></div></section>
 </main>
 <footer class="footer"><div class="wrap footer-row"><div><b>SPEAK.</b><small>ENGLISH INSTITUTE</small></div><div class="footer-note">Aprendé. Crecé. Hablá. · © <span id="year"></span> Speak English Institute</div></div></footer>
-<script>const m=document.getElementById('menu'),n=document.getElementById('links');m.addEventListener('click',()=>{const o=n.classList.toggle('open');m.setAttribute('aria-expanded',String(o));m.textContent=o?'×':'☰'});n.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{n.classList.remove('open');m.setAttribute('aria-expanded','false');m.textContent='☰'}));document.getElementById('year').textContent=new Date().getFullYear();</script>
+<script>const m=document.getElementById('menu'),n=document.getElementById('links');m.addEventListener('click',()=>{const o=n.classList.toggle('open');m.setAttribute('aria-expanded',String(o));m.textContent=o?'×':'☰'});n.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{n.classList.remove('open');m.setAttribute('aria-expanded','false');m.textContent='☰'}));document.getElementById('year').textContent=new Date().getFullYear();
+async function loadSpeakCoursePhoto(kind, files) {
+  const img = document.querySelector('[data-speak-photo="' + kind + '"]');
+  if (!img) return;
+  try {
+    const chunks = await Promise.all(files.map(async function (file) {
+      const response = await fetch('assets/chunks/' + file);
+      if (!response.ok) throw new Error('Could not load ' + file + ': ' + response.status);
+      return (await response.text()).trim();
+    }));
+    const base64 = chunks.join('');
+    const highQualityImage = new Image();
+    highQualityImage.onload = function () { img.src = highQualityImage.src; };
+    highQualityImage.onerror = function () { console.error('Could not decode Speak course photo:', kind); };
+    highQualityImage.src = 'data:image/webp;base64,' + base64;
+  } catch (error) {
+    console.error('Could not load high quality Speak photo:', kind, error);
+  }
+}
+loadSpeakCoursePhoto('kids', ['kids-1.txt', 'kids-2.txt', 'kids-3.txt', 'kids-4.txt', 'kids-5.txt']);
+loadSpeakCoursePhoto('teens', ['teens-1.txt', 'teens-2.txt', 'teens-3.txt', 'teens-3b1.txt', 'teens-3b2.txt', 'teens-4a.txt', 'teens-4b.txt']);
+</script>
 </body></html>
