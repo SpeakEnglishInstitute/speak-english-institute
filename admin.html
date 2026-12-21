@@ -283,7 +283,14 @@
     return rows.filter(cells => cells.some(cell => String(cell).trim() !== ""));
   }
   function csvColumn(headers, aliases) {
-    return headers.findIndex(header => aliases.includes(header));
+    const normalizedAliases = aliases.map(alias => normalizeCsvHeader(alias));
+    // Google Forms may prefix question titles with numbers and append examples.
+    // Match the distinctive question wording within the normalized header.
+    let index = headers.findIndex(header => normalizedAliases.includes(header));
+    if (index >= 0) return index;
+    return headers.findIndex(header =>
+      normalizedAliases.some(alias => alias && header.includes(alias))
+    );
   }
   function renderCsvPreview(items) {
     const target = $("student-csv-preview");
