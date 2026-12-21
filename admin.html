@@ -312,7 +312,8 @@
     $("student-csv-preview").replaceChildren();
     if (!file) { status("student-csv-status","Primero seleccioná el archivo CSV.","error"); return; }
     try {
-      const csvText = await readCsvFile(file);\n      const rawRows = parseCsv(csvText);
+      const csvText = await readCsvFile(file);
+      const rawRows = parseCsv(csvText);
       if (rawRows.length < 2) throw new Error("El archivo no contiene filas de alumnos.");
       const headers = rawRows[0].map(normalizeCsvHeader);
       const columns = {
