@@ -236,7 +236,7 @@
   function nullableDate(value) { return value || null; }
 
   function normalizeCsvHeader(value) {
-    return String(value || "").replace(/^\\uFEFF/, "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    return String(value || "").replace(/^\uFEFF/, "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
   }
   function parseCsv(text) {
     const rows = [];
@@ -249,8 +249,8 @@
         else field += char;
       } else if (char === '"') quoted = true;
       else if (char === ",") { row.push(field); field = ""; }
-      else if (char === "\\n") { row.push(field); rows.push(row); row = []; field = ""; }
-      else if (char !== "\\r") field += char;
+      else if (char === "\n") { row.push(field); rows.push(row); row = []; field = ""; }
+      else if (char !== "\r") field += char;
     }
     if (field.length || row.length) { row.push(field); rows.push(row); }
     return rows.filter(cells => cells.some(cell => String(cell).trim() !== ""));
@@ -298,11 +298,11 @@
         full_name:"Nombre y apellido del alumno",document_number:"DNI del alumno",course:"Curso",group_name:"Nivel o grupo actual"
       }[key]));
       if (missing.length) throw new Error("No encuentro estas columnas en la primera fila: "+missing.join(", ")+". Descargá el CSV directamente desde la hoja de respuestas del formulario.");
-      const existingDnis = new Set(students.map(student => String(student.document_number || "").replace(/\\D/g,"")));
+      const existingDnis = new Set(students.map(student => String(student.document_number || "").replace(/\D/g,"")));
       const seenDnis = new Set();
       const preview = rawRows.slice(1).map(cells => {
         const full_name = String(cells[columns.full_name] || "").trim();
-        const document_number = String(cells[columns.document_number] || "").replace(/\\D/g,"");
+        const document_number = String(cells[columns.document_number] || "").replace(/\D/g,"");
         const rawCourse = String(cells[columns.course] || "").trim();
         const group_name = String(cells[columns.group_name] || "").trim();
         const course = ["kids","teens","adults"].includes(rawCourse.toLowerCase())
