@@ -44,6 +44,13 @@
     .record-actions{flex-shrink:0}
     .note{padding:14px 16px;background:#fff7f7;border:1px solid #f1d5d8;border-radius:12px;color:#71434a;font-size:11px;line-height:1.6;margin:20px 0}
     .inline{display:flex;gap:9px;align-items:center}.inline input{width:auto}
+    .import-help{font-size:12px;line-height:1.65;color:var(--muted);margin:0 0 12px}
+    .import-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .import-preview{overflow-x:auto;margin-top:14px}
+    .import-preview table{width:100%;border-collapse:collapse;font-size:11px}
+    .import-preview th,.import-preview td{padding:8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+    .import-preview th{color:var(--blue);background:var(--pale)}
+    .import-valid{color:var(--green);font-weight:700}.import-skip{color:#a04435;font-weight:700}
     @media(max-width:780px){.content-grid{grid-template-columns:1fr}.panel{padding:19px}.wrap{width:min(100% - 26px,1100px)}}
   </style>
 </head>
@@ -96,6 +103,18 @@
             <button type="submit">Guardar alumno</button><p class="status" id="student-status" role="status"></p>
           </form>
           <div class="panel"><h2>Alumnos cargados</h2><p class="section-note">Listado de estudiantes registrados en Speak.</p><div id="students-list"><div class="empty">Cargando alumnos…</div></div></div>
+        </div>
+        <div class="panel" style="margin-top:16px">
+          <h2>Importar alumnos desde Google Sheets</h2>
+          <p class="import-help">En tu hoja de respuestas elegí <strong>Archivo → Descargar → Valores separados por comas (.csv)</strong>. Después seleccioná ese archivo acá. El sistema leerá nombre, DNI, curso y nivel para cargar varios alumnos juntos.</p>
+          <p class="import-help"><strong>Importante:</strong> esta herramienta importa solamente los datos del alumno. Los datos del adulto responsable permanecen en tu Google Sheets y se usan luego para crear la cuenta familiar y vincularla. Los alumnos se cargan como privados; nada se publica en el portal familiar automáticamente.</p>
+          <div class="field"><label for="student-csv-file">Archivo CSV de respuestas</label><input id="student-csv-file" type="file" accept=".csv,text/csv"></div>
+          <div class="import-actions">
+            <button id="preview-student-csv" type="button" class="secondary">Revisar archivo</button>
+            <button id="import-student-csv" type="button" disabled>Importar alumnos</button>
+          </div>
+          <p id="student-csv-status" class="status" role="status"></p>
+          <div id="student-csv-preview" class="import-preview"></div>
         </div>
       </section>
 
@@ -199,6 +218,7 @@
   if (!db) { $("login-status").textContent = "No se pudo iniciar Supabase. Recargá la página."; $("login-status").className = "status error"; return; }
 
   let students = [];
+  let csvImportRows = [];
   let loaded = { students: [], fees: [], results: [], reports: [], dates: [] };
 
   function status(id, message, kind) {
@@ -214,6 +234,130 @@
   }
   function nullableNumber(value) { return value === "" || value == null ? null : Number(value); }
   function nullableDate(value) { return value || null; }
+
+  function normalizeCsvHeader(value) {
+    return String(value || "").replace(/^\\uFEFF/, "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  }
+  function parseCsv(text) {
+    const rows = [];
+    let row = [], field = "", quoted = false;
+    for (let i = 0; i < text.length; i++) {
+      const char = text[i];
+      if (quoted) {
+        if (char === '"' && text[i + 1] === '"') { field += '"'; i++; }
+        else if (char === '"') quoted = false;
+        else field += char;
+      } else if (char === '"') quoted = true;
+      else if (char === ",") { row.push(field); field = ""; }
+      else if (char === "\\n") { row.push(field); rows.push(row); row = []; field = ""; }
+      else if (char !== "\\r") field += char;
+    }
+    if (field.length || row.length) { row.push(field); rows.push(row); }
+    return rows.filter(cells => cells.some(cell => String(cell).trim() !== ""));
+  }
+  function csvColumn(headers, aliases) {
+    return headers.findIndex(header => aliases.includes(header));
+  }
+  function renderCsvPreview(items) {
+    const target = $("student-csv-preview");
+    target.replaceChildren();
+    if (!items.length) return;
+    const table = document.createElement("table");
+    const thead = document.createElement("thead"), headRow = document.createElement("tr");
+    ["Alumno/a","DNI","Curso","Nivel / grupo","Estado"].forEach(label => headRow.append(make("th","",label)));
+    thead.append(headRow); table.append(thead);
+    const tbody = document.createElement("tbody");
+    items.slice(0, 12).forEach(item => {
+      const tr = document.createElement("tr");
+      [item.full_name, item.document_number, item.course, item.group_name, item.reason || "Listo para importar"].forEach((value, index) => {
+        const td = make("td", index === 4 ? (item.valid ? "import-valid" : "import-skip") : "", value);
+        tr.append(td);
+      });
+      tbody.append(tr);
+    });
+    table.append(tbody); target.append(table);
+    if (items.length > 12) target.append(make("p","import-help","Se muestran las primeras 12 filas de "+items.length+"."));
+  }
+  async function previewStudentCsv() {
+    const file = $("student-csv-file").files?.[0];
+    $("import-student-csv").disabled = true;
+    csvImportRows = [];
+    $("student-csv-preview").replaceChildren();
+    if (!file) { status("student-csv-status","Primero seleccioná el archivo CSV.","error"); return; }
+    try {
+      const rawRows = parseCsv(await file.text());
+      if (rawRows.length < 2) throw new Error("El archivo no contiene filas de alumnos.");
+      const headers = rawRows[0].map(normalizeCsvHeader);
+      const columns = {
+        full_name: csvColumn(headers, ["nombre y apellido del alumno","nombre y apellido del alumno a","nombre y apellido del estudiante","nombre completo del alumno"]),
+        document_number: csvColumn(headers, ["dni del alumno","dni del estudiante","dni"]),
+        course: csvColumn(headers, ["curso"]),
+        group_name: csvColumn(headers, ["nivel o grupo actual","nivel o grupo","grupo actual","nivel"])
+      };
+      const missing = Object.entries(columns).filter(([,index]) => index < 0).map(([key]) => ({
+        full_name:"Nombre y apellido del alumno",document_number:"DNI del alumno",course:"Curso",group_name:"Nivel o grupo actual"
+      }[key]));
+      if (missing.length) throw new Error("No encuentro estas columnas en la primera fila: "+missing.join(", ")+". Descargá el CSV directamente desde la hoja de respuestas del formulario.");
+      const existingDnis = new Set(students.map(student => String(student.document_number || "").replace(/\\D/g,"")));
+      const seenDnis = new Set();
+      const preview = rawRows.slice(1).map(cells => {
+        const full_name = String(cells[columns.full_name] || "").trim();
+        const document_number = String(cells[columns.document_number] || "").replace(/\\D/g,"");
+        const rawCourse = String(cells[columns.course] || "").trim();
+        const group_name = String(cells[columns.group_name] || "").trim();
+        const course = ["kids","teens","adults"].includes(rawCourse.toLowerCase())
+          ? rawCourse.charAt(0).toUpperCase()+rawCourse.slice(1).toLowerCase()
+          : rawCourse;
+        let reason = "";
+        if (!full_name || !document_number || !course || !group_name) reason = "Faltan datos obligatorios";
+        else if (!/^[0-9]{7,9}$/.test(document_number)) reason = "DNI inválido (debe tener 7 a 9 números)";
+        else if (!["Kids","Teens","Adults"].includes(course)) reason = "Curso no reconocido";
+        else if (existingDnis.has(document_number)) reason = "DNI ya registrado";
+        else if (seenDnis.has(document_number)) reason = "DNI repetido en el archivo";
+        if (document_number) seenDnis.add(document_number);
+        return {full_name,document_number,course,group_name,reason,valid:!reason};
+      });
+      csvImportRows = preview.filter(item => item.valid).map(({full_name,document_number,course,group_name}) => ({full_name,document_number,course,group_name}));
+      renderCsvPreview(preview);
+      const skipped = preview.length - csvImportRows.length;
+      status("student-csv-status",csvImportRows.length+" alumno/s listo/s para importar. "+skipped+" fila/s se omitirán."+(skipped?" Revisá los motivos en la columna Estado.":""),csvImportRows.length?"success":"error");
+      $("import-student-csv").disabled = csvImportRows.length === 0;
+    } catch (error) {
+      status("student-csv-status",error.message || "No se pudo leer el CSV.","error");
+    }
+  }
+
+  async function importStudentCsv() {
+    if (!csvImportRows.length) return;
+    if (!confirm("Se van a importar "+csvImportRows.length+" alumno/s. Se guardarán como privados. ¿Querés continuar?")) return;
+    $("import-student-csv").disabled = true;
+    $("preview-student-csv").disabled = true;
+    status("student-csv-status","Importando alumnos…");
+    let added = 0, skipped = 0;
+    const errors = [];
+    try {
+      for (const student of csvImportRows) {
+        const {data,error} = await db.from("students")
+          .upsert(student,{onConflict:"document_number",ignoreDuplicates:true})
+          .select("id").maybeSingle();
+        if (error) errors.push(student.full_name+": "+error.message);
+        else if (data?.id) added++;
+        else skipped++;
+      }
+      await loadAll();
+      csvImportRows = [];
+      $("student-csv-file").value = "";
+      $("student-csv-preview").replaceChildren();
+      const message = added+" alumno/s importado/s. "+skipped+" omitido/s por DNI ya existente.";
+      status("student-csv-status",errors.length ? message+" Errores: "+errors.slice(0,3).join(" | ") : message,"success");
+    } catch (error) {
+      status("student-csv-status","La importación se interrumpió: "+(error.message || "error desconocido")+". Revisá el listado antes de volver a importar; los DNI existentes se omitirán sin sobrescribir sus datos.","error");
+      await loadAll();
+    } finally {
+      $("import-student-csv").disabled = csvImportRows.length === 0;
+      $("preview-student-csv").disabled = false;
+    }
+  }
 
   async function requireAdmin(user) {
     const { data, error } = await db.from("user_roles").select("role").eq("user_id", user.id).maybeSingle();
@@ -372,6 +516,15 @@
     }catch(error){
       status("guardian-status",error.message||"No se pudo guardar el vínculo.","error");
     }finally{button.disabled=false;}
+  });
+
+  $("preview-student-csv").addEventListener("click",previewStudentCsv);
+  $("import-student-csv").addEventListener("click",importStudentCsv);
+  $("student-csv-file").addEventListener("change",()=>{
+    csvImportRows = [];
+    $("import-student-csv").disabled = true;
+    $("student-csv-preview").replaceChildren();
+    status("student-csv-status","Archivo seleccionado. Tocá “Revisar archivo” para validar los datos.");
   });
 
   document.querySelectorAll(".tab").forEach(tab=>tab.addEventListener("click",()=>{
