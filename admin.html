@@ -349,7 +349,7 @@
       $("student-csv-file").value = "";
       $("student-csv-preview").replaceChildren();
       const message = added+" alumno/s importado/s. "+skipped+" omitido/s por DNI ya existente.";
-      status("student-csv-status",errors.length ? message+" Errores: "+errors.slice(0,3).join(" | ") : message,"success");
+      status("student-csv-status",errors.length ? message+" Errores: "+errors.slice(0,3).join(" | ") : message,errors.length?"error":"success");
     } catch (error) {
       status("student-csv-status","La importación se interrumpió: "+(error.message || "error desconocido")+". Revisá el listado antes de volver a importar; los DNI existentes se omitirán sin sobrescribir sus datos.","error");
       await loadAll();
